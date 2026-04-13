@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PowerRad — Mysore's Finest Automotive</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,600;0,700;1,300&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='img/powerrad-logo.png') }}">
+<style>
+  :root {
+    --red: #D10000;
+    --red-dark: #8B0000;
+    --red-glow: #FF1A1A;
+    --black: #0A0A0A;
+    --black2: #111111;
+    --black3: #1A1A1A;
+    --black4: #222222;
+    --white: #F5F0E8;
+    --white2: #C8C0B0;
+    --gray: #888;
+    --border: rgba(209,0,0,0.3);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--black);color:var(--white);font-family:'Barlow',sans-serif;overflow-x:hidden;cursor:none;}
+
+  /* CUSTOM CURSOR */
+  .cursor{position:fixed;width:12px;height:12px;background:var(--red);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:transform 0.1s ease,background 0.2s;mix-blend-mode:normal;}
+  .cursor-trail{position:fixed;width:32px;height:32px;border:1px solid rgba(209,0,0,0.5);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:all 0.15s ease;}
+
+  /* LOADING SCREEN */
+  #loader{position:fixed;inset:0;background:var(--black);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.8s ease;}
+  #loader.gone{opacity:0;pointer-events:none;}
+  .loader-logo-wrap{position:relative;display:flex;align-items:center;justify-content:center;}
+  .loader-img{width:140px;height:140px;object-fit:contain;opacity:0;transform:scale(0.6) rotate(-8deg);transition:opacity 0.6s ease,transform 0.7s cubic-bezier(.2,1.4,.4,1);}
+  .loader-img.show{opacity:1;transform:scale(1) rotate(0deg);}
+  .loader-ring{position:absolute;width:180px;height:180px;border-radius:50%;border:1px solid transparent;border-top-color:var(--red);border-right-color:var(--red);opacity:0;transition:opacity 0.3s;}
+  .loader-ring.show{opacity:1;animation:loaderSpin 1.2s linear infinite;}
+  .loader-ring2{position:absolute;width:210px;height:210px;border-radius:50%;border:1px solid transparent;border-bottom-color:rgba(209,0,0,0.3);border-left-color:rgba(209,0,0,0.3);opacity:0;transition:opacity 0.3s 0.1s;}
+  .loader-ring2.show{opacity:1;animation:loaderSpin2 1.8s linear infinite;}
+  .loader-flash{position:absolute;inset:-60px;background:radial-gradient(circle,rgba(209,0,0,0.35) 0%,transparent 70%);opacity:0;pointer-events:none;}
+  .loader-flash.pop{animation:flashPop 0.5s ease forwards;}
+  @keyframes loaderSpin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+  @keyframes loaderSpin2{from{transform:rotate(0deg);}to{transform:rotate(-360deg);}}
+  @keyframes flashPop{0%{opacity:0;transform:scale(0.5);}40%{opacity:1;}100%{opacity:0;transform:scale(2.5);}}
+  @keyframes glitchShake{0%,100%{transform:scale(1) rotate(0deg);}20%{transform:scale(1.04) rotate(-1deg) translateX(-3px);}40%{transform:scale(0.98) rotate(1deg) translateX(3px);}60%{transform:scale(1.03) rotate(-0.5deg) translateX(-2px);}80%{transform:scale(1) rotate(0.5deg) translateX(1px);}}
+  .loader-img.glitch{animation:glitchShake 0.35s ease;}
+  .loader-bar-wrap{width:300px;height:2px;background:var(--black3);margin-top:40px;overflow:hidden;}
+  .loader-bar{height:100%;background:var(--red);width:0;transition:width 1.5s cubic-bezier(.4,0,.2,1);}
+  .loader-sub{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:6px;color:var(--gray);margin-top:16px;text-transform:uppercase;}
+
+  /* NAV LOGO IMG */
+  .nav-logo-img{height:38px;width:auto;object-fit:contain;transition:transform 0.3s ease,filter 0.3s ease;filter:drop-shadow(0 0 0px transparent);}
+  .nav-logo-img:hover{transform:scale(1.06);filter:drop-shadow(0 0 10px rgba(209,0,0,0.7));}
+  nav.scrolled .nav-logo-img{height:32px;}
+
+  /* HERO LOGO WATERMARK */
+  .hero-logo-watermark{position:absolute;right:-40px;top:50%;transform:translateY(-50%);width:52vw;max-width:720px;opacity:0;pointer-events:none;z-index:1;animation:watermarkIn 1.4s 2.6s cubic-bezier(.2,1,.4,1) forwards;}
+  @keyframes watermarkIn{from{opacity:0;transform:translateY(-50%) scale(0.85) translateX(80px);}to{opacity:1;transform:translateY(-50%) scale(1) translateX(0);}}
+  .hero-logo-watermark img{width:100%;height:auto;filter:grayscale(1) brightness(0.18) sepia(1) hue-rotate(330deg) saturate(4);mix-blend-mode:screen;}
+  .hero-logo-glow{position:absolute;right:-40px;top:50%;transform:translateY(-50%);width:52vw;max-width:720px;opacity:0;pointer-events:none;z-index:1;animation:watermarkIn 1.4s 2.8s ease forwards;}
+  .hero-logo-glow img{width:100%;height:auto;filter:grayscale(1) brightness(0.05) sepia(1) hue-rotate(330deg) saturate(8) blur(28px);mix-blend-mode:screen;}
+
+  /* FOOTER LOGO IMG */
+  .footer-logo-img{height:64px;width:auto;object-fit:contain;filter:drop-shadow(0 0 12px rgba(209,0,0,0.4));transition:filter 0.3s;}
+  .footer-logo-img:hover{filter:drop-shadow(0 0 22px rgba(209,0,0,0.8));}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:20px 60px;display:flex;align-items:center;justify-content:space-between;transition:all 0.4s ease;}
+  nav.scrolled{background:rgba(10,10,10,0.95);backdrop-filter:blur(10px);padding:14px 60px;border-bottom:1px solid var(--border);}
+  .nav-logo{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:4px;color:var(--white);}
+  .nav-logo span{color:var(--red);}
+  .nav-links{display:flex;gap:36px;list-style:none;}
+  .nav-links a{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--white2);text-decoration:none;transition:color 0.2s;}
+  .nav-links a:hover{color:var(--red);}
+  .nav-toggle{display:none;background:transparent;border:1px solid var(--border);color:var(--white);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;padding:6px 10px;margin-left:16px;cursor:none;}
+  .nav-cta{background:var(--red);color:var(--white);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;padding:10px 24px;border:none;cursor:none;transition:all 0.3s;}
+  .nav-cta:hover{background:var(--red-glow);transform:translateY(-1px);}
+  .nav-admin-btn{background:transparent;border:1px solid var(--border);color:var(--gray);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;padding:8px 16px;cursor:none;transition:all 0.3s;margin-left:16px;}
+  .nav-admin-btn:hover{border-color:var(--red);color:var(--red);}
+
+  /* HERO */
+  #hero{height:100vh;position:relative;display:flex;align-items:center;overflow:hidden;}
+  .hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,var(--black) 0%,var(--black2) 40%,#1a0000 100%);}
+  .hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(209,0,0,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(209,0,0,0.05) 1px,transparent 1px);background-size:60px 60px;animation:gridMove 20s linear infinite;}
+  @keyframes gridMove{from{transform:translate(0,0);}to{transform:translate(60px,60px);}}
+  .hero-content{position:relative;z-index:2;padding:0 60px;max-width:900px;}
+  .hero-tag{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:6px;color:var(--red);text-transform:uppercase;margin-bottom:24px;opacity:0;transform:translateY(20px);animation:fadeUp 0.8s 1.8s forwards;}
+  .hero-h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(80px,12vw,160px);line-height:0.9;color:var(--white);opacity:0;transform:translateY(40px);animation:fadeUp 0.8s 2s forwards;}
+  .hero-h1 .red{color:var(--red);}
+  .hero-sub{font-size:17px;font-weight:300;color:var(--white2);line-height:1.7;margin:28px 0 48px;max-width:480px;opacity:0;transform:translateY(20px);animation:fadeUp 0.8s 2.2s forwards;}
+  .hero-btns{display:flex;gap:20px;opacity:0;transform:translateY(20px);animation:fadeUp 0.8s 2.4s forwards;}
+  .btn-primary{background:var(--red);color:var(--white);font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:4px;text-transform:uppercase;padding:16px 40px;border:none;cursor:none;transition:all 0.3s;position:relative;overflow:hidden;}
+  .btn-primary::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,0.1);transform:translateX(-100%);transition:transform 0.3s;}
+  .btn-primary:hover::after{transform:translateX(0);}
+  .btn-outline{background:transparent;color:var(--white);font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:4px;text-transform:uppercase;padding:16px 40px;border:1px solid rgba(245,240,232,0.3);cursor:none;transition:all 0.3s;}
+  .btn-outline:hover{border-color:var(--red);color:var(--red);}
+  .hero-scroll{position:absolute;bottom:40px;left:60px;display:flex;align-items:center;gap:16px;opacity:0;animation:fadeIn 1s 3s forwards;}
+  .hero-scroll span{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:5px;color:var(--gray);text-transform:uppercase;}
+  .scroll-line{width:60px;height:1px;background:var(--red);position:relative;overflow:hidden;}
+  .scroll-line::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:var(--white);animation:lineMove 2s 3s infinite;}
+  @keyframes lineMove{from{left:-100%;}to{left:100%;}}
+  .hero-car-silhouette{position:absolute;right:-60px;bottom:0;width:65%;opacity:0.06;filter:saturate(0);animation:fadeIn 1.5s 2.5s forwards;}
+  .hero-stats{position:absolute;right:60px;bottom:60px;display:flex;gap:40px;opacity:0;animation:fadeUp 0.8s 2.6s forwards;}
+  .stat-item{text-align:right;}
+  .stat-num{font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--red);line-height:1;}
+  .stat-label{font-size:11px;letter-spacing:3px;color:var(--gray);text-transform:uppercase;margin-top:4px;}
+
+  @keyframes fadeUp{to{opacity:1;transform:translateY(0);}}
+  @keyframes fadeIn{to{opacity:1;}}
+
+  /* TICKER */
+  .ticker{background:var(--red);padding:12px 0;overflow:hidden;position:relative;}
+  .ticker-inner{display:flex;animation:ticker 30s linear infinite;white-space:nowrap;}
+  .ticker-item{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:4px;text-transform:uppercase;color:var(--white);padding:0 60px;}
+  .ticker-dot{color:rgba(255,255,255,0.5);margin:0 20px;}
+  @keyframes ticker{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+  /* SECTION COMMON */
+  section{padding:120px 60px;}
+  .section-tag{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:6px;color:var(--red);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:12px;}
+  .section-tag::before{content:'';width:30px;height:1px;background:var(--red);}
+  .section-h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,7vw,80px);line-height:0.95;color:var(--white);}
+  .section-h2 .red{color:var(--red);}
+
+  /* ABOUT / PAKELO */
+  #about{background:var(--black2);display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+  .about-visual{position:relative;}
+  .about-big-text{font-family:'Bebas Neue',sans-serif;font-size:200px;color:transparent;-webkit-text-stroke:1px rgba(209,0,0,0.15);line-height:1;position:absolute;top:-40px;left:-20px;user-select:none;}
+  .about-card{background:var(--black3);border:1px solid var(--border);padding:40px;position:relative;overflow:hidden;}
+  .about-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--red);}
+  .pakelo-logo-mark{position:absolute;top:26px;right:26px;width:40px;height:40px;border-radius:4px;overflow:hidden;background:#d10000;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(0,0,0,0.5);}
+  .pakelo-logo-mark img{width:28px;height:28px;display:block;}
+  .pakelo-badge{background:var(--red);color:var(--white);font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;padding:6px 16px;display:inline-block;margin-bottom:16px;}
+  .about-desc{font-size:15px;line-height:1.8;color:var(--white2);margin-top:20px;}
+  .about-features{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .feature-item{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--white2);}
+  .feature-dot{width:6px;height:6px;background:var(--red);border-radius:50%;flex-shrink:0;}
+
+  /* SERVICES */
+  #services{background:var(--black);}
+  .services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:60px;}
+  .service-card{background:var(--black2);padding:48px 40px;position:relative;overflow:hidden;transition:all 0.4s cubic-bezier(.4,0,.2,1);border:1px solid transparent;}
+  .service-card::before{content:'';position:absolute;bottom:0;left:0;width:100%;height:2px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform 0.4s ease;}
+  .service-card:hover{background:var(--black3);border-color:var(--border);transform:translateY(-4px);}
+  .service-card:hover::before{transform:scaleX(1);}
+  .service-card.featured{background:var(--red);border-color:transparent;}
+  .service-card.featured .service-num,.service-card.featured .service-title,.service-card.featured .service-desc,.service-card.featured .service-tag{color:var(--white) !important;}
+  .service-num{font-family:'Bebas Neue',sans-serif;font-size:64px;color:rgba(245,240,232,0.06);line-height:1;margin-bottom:24px;}
+  .service-icon-wrap{width:52px;height:52px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin-bottom:24px;transition:background 0.3s;}
+  .service-card:hover .service-icon-wrap{background:var(--red);border-color:var(--red);}
+  .service-card.featured .service-icon-wrap{background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.3);}
+  .service-icon{font-size:22px;}
+  .service-title{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;}
+  .service-desc{font-size:14px;line-height:1.7;color:var(--white2);margin-bottom:20px;}
+  .service-card.featured .service-desc{color:rgba(255,255,255,0.8);}
+  .service-tag{font-size:11px;letter-spacing:3px;color:var(--red);text-transform:uppercase;}
+
+  /* TUNING SPOTLIGHT */
+  #tuning{background:var(--black2);padding:0;overflow:hidden;position:relative;}
+  .tuning-inner{display:grid;grid-template-columns:1fr 1fr;min-height:600px;}
+  .tuning-left{padding:100px 80px;display:flex;flex-direction:column;justify-content:center;}
+  .tuning-right{background:var(--black3);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .tuning-bg-text{font-family:'Bebas Neue',sans-serif;font-size:280px;color:transparent;-webkit-text-stroke:1px rgba(209,0,0,0.08);position:absolute;letter-spacing:-20px;white-space:nowrap;}
+  .tuning-stats{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:48px;}
+  .tuning-stat{border-top:1px solid var(--border);padding-top:20px;}
+  .tuning-stat-num{font-family:'Bebas Neue',sans-serif;font-size:52px;color:var(--red);line-height:1;}
+  .tuning-stat-label{font-size:12px;letter-spacing:2px;color:var(--gray);text-transform:uppercase;margin-top:4px;}
+  .tuning-list{margin-top:32px;display:flex;flex-direction:column;gap:12px;}
+  .tuning-list-item{display:flex;align-items:center;gap:16px;font-size:14px;color:var(--white2);padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+  .tuning-list-item::before{content:'►';color:var(--red);font-size:10px;}
+
+  /* PRODUCTS */
+  #products{background:var(--black);}
+  .products-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px;}
+  .products-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+  .product-card{background:var(--black2);border:1px solid rgba(255,255,255,0.05);transition:all 0.3s;position:relative;overflow:hidden;cursor:none;}
+  .product-card:hover{border-color:var(--border);transform:translateY(-6px);}
+  .product-img{height:200px;background:var(--black3);display:flex;align-items:center;justify-content:center;font-size:60px;position:relative;overflow:hidden;}
+  .product-img::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(10,10,10,0.8));opacity:0;transition:opacity 0.3s;}
+  .product-card:hover .product-img::after{opacity:1;}
+  .product-badge{position:absolute;top:12px;left:12px;background:var(--red);color:var(--white);font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;}
+  .product-info{padding:20px;}
+  .product-name{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+  .product-brand{font-size:12px;color:var(--red);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+  .product-price{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--white);}
+  .product-price span{font-size:14px;font-family:'Barlow',sans-serif;color:var(--gray);}
+  .product-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.05);}
+  .product-add{background:var(--red);color:var(--white);border:none;padding:8px 16px;font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;cursor:none;transition:all 0.2s;}
+  .product-add:hover{background:var(--red-glow);}
+  .product-stock{font-size:11px;color:var(--gray);letter-spacing:1px;}
+
+  /* BOOKING */
+  #booking{background:var(--black2);}
+  .booking-inner{display:grid;grid-template-columns:1fr 1.4fr;gap:80px;margin-top:60px;}
+  .booking-info{display:flex;flex-direction:column;gap:32px;}
+  .booking-info-item{display:flex;gap:20px;align-items:flex-start;}
+  .booking-icon{width:44px;height:44px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  .booking-info-title{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;}
+  .booking-info-text{font-size:13px;color:var(--gray);line-height:1.6;}
+  .booking-form{background:var(--black3);border:1px solid var(--border);padding:40px;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  .form-group{display:flex;flex-direction:column;gap:8px;}
+  .form-label{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gray);}
+  .form-input,.form-select,.form-textarea{background:var(--black);border:1px solid rgba(255,255,255,0.1);color:var(--white);padding:12px 16px;font-family:'Barlow',sans-serif;font-size:14px;transition:border-color 0.2s;outline:none;cursor:none;}
+  .form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--red);}
+  .form-select option{background:var(--black);}
+  .form-textarea{resize:none;height:100px;}
+  .form-submit{background:var(--red);color:var(--white);border:none;padding:16px 48px;font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:4px;text-transform:uppercase;cursor:none;width:100%;margin-top:8px;transition:all 0.3s;position:relative;overflow:hidden;}
+  .form-submit::before{content:'';position:absolute;top:50%;left:50%;width:0;height:0;background:rgba(255,255,255,0.15);border-radius:50%;transform:translate(-50%,-50%);transition:width 0.4s,height 0.4s;}
+  .form-submit:hover::before{width:400px;height:400px;}
+
+  /* GALLERY / WORK */
+  #gallery{background:var(--black);padding-bottom:0;}
+  .gallery-grid{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:auto;gap:4px;margin-top:48px;}
+  .gallery-item{overflow:hidden;position:relative;cursor:none;}
+  .gallery-item:nth-child(1){grid-column:span 7;grid-row:span 2;height:500px;}
+  .gallery-item:nth-child(2){grid-column:span 5;height:248px;}
+  .gallery-item:nth-child(3){grid-column:span 5;height:248px;}
+  .gallery-inner{width:100%;height:100%;transition:transform 0.6s cubic-bezier(.4,0,.2,1);}
+  .gallery-item:hover .gallery-inner{transform:scale(1.04);}
+  .g1{background:linear-gradient(135deg,#1a0000,#3a0000);display:flex;align-items:center;justify-content:center;}
+  .g2{background:linear-gradient(135deg,#0a0a0a,#1a1a1a);display:flex;align-items:center;justify-content:center;}
+  .g3{background:linear-gradient(135deg,#110000,#220000);display:flex;align-items:center;justify-content:center;}
+  .gallery-label{position:absolute;bottom:20px;left:20px;font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.6);}
+  .gallery-emoji{font-size:80px;opacity:0.3;}
+
+  /* TESTIMONIALS */
+  #testimonials{background:var(--black2);overflow:hidden;}
+  .testimonials-track{display:flex;gap:32px;margin-top:60px;}
+  .testimonial-card{background:var(--black3);border:1px solid rgba(255,255,255,0.06);padding:40px;min-width:380px;position:relative;}
+  .testimonial-card::before{content:'"';font-family:'Bebas Neue',sans-serif;font-size:120px;color:rgba(209,0,0,0.1);position:absolute;top:-10px;left:20px;line-height:1;}
+  .testimonial-text{font-size:15px;line-height:1.8;color:var(--white2);margin-bottom:24px;position:relative;}
+  .testimonial-author{display:flex;align-items:center;gap:14px;}
+  .testimonial-avatar{width:42px;height:42px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;}
+  .testimonial-name{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+  .testimonial-vehicle{font-size:12px;color:var(--gray);margin-top:2px;}
+  .stars{color:var(--red);font-size:14px;margin-bottom:20px;}
+
+  /* FOOTER */
+  footer{background:var(--black);border-top:1px solid var(--border);padding:80px 60px 40px;}
+  .footer-inner{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:60px;margin-bottom:60px;}
+  .footer-logo{font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:4px;line-height:1;margin-bottom:16px;}
+  .footer-logo span{color:var(--red);}
+  .footer-desc{font-size:13px;line-height:1.8;color:var(--gray);max-width:280px;}
+  .footer-col-title{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--red);margin-bottom:20px;}
+  .footer-links{list-style:none;display:flex;flex-direction:column;gap:10px;}
+  .footer-links a{font-size:13px;color:var(--gray);text-decoration:none;transition:color 0.2s;}
+  .footer-links a:hover{color:var(--white);}
+  .footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:40px;border-top:1px solid rgba(255,255,255,0.06);}
+  .footer-copy{font-size:12px;color:var(--gray);}
+  .footer-address{font-size:12px;color:var(--gray);text-align:right;line-height:1.7;}
+
+  /* CART */
+  .cart-bubble{position:relative;background:var(--black3);border:1px solid var(--border);width:44px;height:44px;display:flex;align-items:center;justify-content:center;z-index:900;cursor:none;transition:all 0.2s;font-size:18px;}
+  .cart-bubble:hover{border-color:var(--red);}
+  .cart-count{position:absolute;top:-6px;right:-6px;background:var(--red);color:var(--white);font-size:10px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;}
+  .cart-panel{position:fixed;right:0;top:0;bottom:0;width:400px;background:var(--black2);border-left:1px solid var(--border);z-index:10000;transform:translateX(100%);transition:transform 0.4s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;}
+  .cart-panel.open{transform:translateX(0);}
+  .cart-header{padding:24px 28px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+  .cart-title{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:3px;text-transform:uppercase;}
+  .cart-close{background:none;border:none;color:var(--white);font-size:24px;cursor:none;line-height:1;}
+  .cart-items{flex:1;overflow-y:auto;padding:20px 28px;}
+  .cart-item{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+  .cart-item-img{width:60px;height:60px;background:var(--black3);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;}
+  .cart-item-name{font-size:14px;font-weight:600;margin-bottom:4px;}
+  .cart-item-price{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--red);}
+  .cart-item-remove{background:none;border:none;color:var(--gray);cursor:none;font-size:18px;margin-left:auto;align-self:flex-start;}
+  .cart-footer{padding:24px 28px;border-top:1px solid var(--border);}
+  .cart-total{display:flex;justify-content:space-between;margin-bottom:20px;}
+  .cart-total-label{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--gray);}
+  .cart-total-amount{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--white);}
+  .cart-checkout{background:var(--red);color:var(--white);border:none;width:100%;padding:16px;font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:4px;text-transform:uppercase;cursor:none;transition:all 0.2s;}
+  .cart-checkout:hover{background:var(--red-glow);}
+  .cart-empty{text-align:center;padding:60px 20px;color:var(--gray);font-size:14px;}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--black3);border:1px solid var(--red);color:var(--white);padding:14px 28px;font-family:'Barlow Condensed',sans-serif;font-size:14px;letter-spacing:2px;z-index:99999;transition:transform 0.3s cubic-bezier(.4,0,.2,1);white-space:nowrap;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+
+  /* BOOKING CONFIRM */
+  .confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9000;display:none;align-items:center;justify-content:center;}
+  .confirm-overlay.show{display:flex;}
+  .confirm-box{background:var(--black2);border:1px solid var(--border);padding:48px;max-width:480px;width:100%;text-align:center;}
+  .confirm-icon{font-size:48px;margin-bottom:20px;}
+  .confirm-title{font-family:'Bebas Neue',sans-serif;font-size:40px;color:var(--red);margin-bottom:12px;}
+  .confirm-text{font-size:14px;color:var(--white2);line-height:1.7;margin-bottom:28px;}
+  .confirm-close{background:var(--red);color:var(--white);border:none;padding:12px 40px;font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;cursor:none;}
+
+  /* ==================== ADMIN PANEL ==================== */
+  #admin-panel{display:none;position:fixed;inset:0;background:var(--black);z-index:8000;overflow-y:auto;}
+  #admin-panel.open{display:flex;}
+  .admin-sidebar{width:240px;background:var(--black2);border-right:1px solid var(--border);padding:32px 0;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;}
+  .admin-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:3px;padding:0 28px 32px;border-bottom:1px solid var(--border);margin-bottom:20px;}
+  .admin-logo span{color:var(--red);}
+  .admin-logo .admin-badge{display:block;font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;color:var(--red);text-transform:uppercase;margin-top:2px;}
+  .admin-nav-item{display:flex;align-items:center;gap:12px;padding:12px 28px;font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--gray);cursor:none;transition:all 0.2s;border-left:2px solid transparent;}
+  .admin-nav-item:hover{color:var(--white);background:rgba(255,255,255,0.03);}
+  .admin-nav-item.active{color:var(--white);background:rgba(209,0,0,0.08);border-left-color:var(--red);}
+  .admin-nav-item .nav-icon{font-size:16px;width:20px;text-align:center;}
+  .admin-main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+  .admin-topbar{background:var(--black2);border-bottom:1px solid var(--border);padding:0 40px;height:64px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+  .admin-page-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+  .admin-topbar-actions{display:flex;align-items:center;gap:16px;}
+  .admin-exit{background:none;border:1px solid var(--border);color:var(--gray);font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:8px 16px;cursor:none;transition:all 0.2s;}
+  .admin-exit:hover{border-color:var(--red);color:var(--red);}
+  .admin-content{flex:1;padding:40px;overflow-y:auto;}
+  .admin-page{display:none;}
+  .admin-page.active{display:block;}
+
+  /* Admin dashboard */
+  .admin-kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:40px;}
+  .admin-kpi{background:var(--black3);border:1px solid rgba(255,255,255,0.06);padding:28px;position:relative;overflow:hidden;}
+  .admin-kpi::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:2px;background:var(--red);}
+  .admin-kpi-label{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gray);margin-bottom:12px;}
+  .admin-kpi-value{font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--white);line-height:1;}
+  .admin-kpi-change{font-size:12px;color:#22c55e;margin-top:4px;}
+  .admin-grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;}
+  .admin-card{background:var(--black3);border:1px solid rgba(255,255,255,0.06);padding:28px;}
+  .admin-card-title{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:20px;color:var(--white2);}
+  .admin-table{width:100%;border-collapse:collapse;}
+  .admin-table th{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gray);padding:8px 12px;border-bottom:1px solid var(--border);text-align:left;}
+  .admin-table td{font-size:13px;padding:12px 12px;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--white2);}
+  .admin-table tr:hover td{background:rgba(255,255,255,0.02);}
+  .status-badge{padding:3px 10px;font-size:10px;letter-spacing:2px;text-transform:uppercase;font-family:'Barlow Condensed',sans-serif;}
+  .status-pending{background:rgba(234,179,8,0.15);color:#eab308;border:1px solid rgba(234,179,8,0.3);}
+  .status-done{background:rgba(34,197,94,0.15);color:#22c55e;border:1px solid rgba(34,197,94,0.3);}
+  .status-process{background:rgba(209,0,0,0.15);color:var(--red);border:1px solid var(--border);}
+  .status-shipped{background:rgba(59,130,246,0.15);color:#3b82f6;border:1px solid rgba(59,130,246,0.3);}
+  .admin-btn{background:var(--red);color:var(--white);border:none;padding:8px 20px;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:none;transition:all 0.2s;}
+  .admin-btn:hover{background:var(--red-glow);}
+  .admin-btn-outline{background:transparent;color:var(--white);border:1px solid var(--border);padding:8px 20px;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:none;transition:all 0.2s;}
+  .admin-btn-outline:hover{border-color:var(--red);color:var(--red);}
+
+  /* Add product form */
+  .add-product-form{background:var(--black3);border:1px solid rgba(255,255,255,0.06);padding:36px;max-width:700px;}
+  .admin-form-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+  .admin-form-group{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;}
+  .admin-form-label{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gray);}
+  .admin-form-input,.admin-form-select,.admin-form-textarea{background:var(--black);border:1px solid rgba(255,255,255,0.1);color:var(--white);padding:10px 14px;font-family:'Barlow',sans-serif;font-size:14px;outline:none;cursor:none;transition:border-color 0.2s;}
+  .admin-form-input:focus,.admin-form-select:focus,.admin-form-textarea:focus{border-color:var(--red);}
+  .admin-form-textarea{resize:none;height:80px;}
+  .admin-form-select option{background:var(--black);}
+
+  /* Messages */
+  .messages-list{display:flex;flex-direction:column;gap:16px;}
+  .message-item{background:var(--black3);border:1px solid rgba(255,255,255,0.06);padding:24px;display:flex;gap:20px;transition:border-color 0.2s;}
+  .message-item:hover{border-color:var(--border);}
+  .message-item.unread{border-left:2px solid var(--red);}
+  .message-avatar{width:44px;height:44px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;flex-shrink:0;}
+  .message-sender{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;}
+  .message-preview{font-size:13px;color:var(--gray);margin-top:4px;}
+  .message-meta{margin-left:auto;text-align:right;flex-shrink:0;}
+  .message-time{font-size:11px;color:var(--gray);}
+  .message-unread-dot{width:8px;height:8px;background:var(--red);border-radius:50%;margin:6px 0 0 auto;}
+
+  /* Billing */
+  .billing-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:32px;}
+
+  /* Animate on scroll */
+  .anim-up{opacity:0;transform:translateY(40px);transition:opacity 0.7s ease,transform 0.7s ease;}
+  .anim-up.visible{opacity:1;transform:translateY(0);}
+  .anim-delay-1{transition-delay:0.1s;}
+  .anim-delay-2{transition-delay:0.2s;}
+  .anim-delay-3{transition-delay:0.3s;}
+
+  /* Red line accent */
+  .red-line{display:flex;align-items:center;gap:16px;margin-top:32px;}
+  .red-line-bar{flex:1;height:1px;background:linear-gradient(to right,var(--red),transparent);}
+
+  /* Scroll progress */
+  .scroll-progress{position:fixed;top:0;left:0;height:2px;background:var(--red);z-index:500;width:0;transition:width 0.1s linear;}
+
+  @media(max-width:1100px){
+    nav,section{padding-left:32px;padding-right:32px;}
+    .products-grid{grid-template-columns:repeat(2,1fr);}
+    #about{grid-template-columns:1fr;}
+    .tuning-inner{grid-template-columns:1fr;}
+    .footer-inner{grid-template-columns:1fr 1fr;}
+    .admin-kpi-grid{grid-template-columns:repeat(2,1fr);}
+  }
+
+  /* Mobile / small screens */
+  @media(max-width:900px){
+    body{cursor:auto;}
+    .cursor,.cursor-trail{display:none;}
+
+    nav{padding:14px 20px;gap:12px;}
+    nav.scrolled{padding:10px 20px;}
+    .nav-logo-img{height:32px;}
+    .nav-links{position:fixed;top:60px;left:0;right:0;background:var(--black);flex-direction:column;gap:20px;padding:20px 24px;border-bottom:1px solid var(--border);display:none;}
+    #navbar.open .nav-links{display:flex;}
+    .nav-toggle{display:block;margin-left:auto;}
+
+    section{padding:80px 20px;}
+    #hero{height:auto;padding-top:120px;padding-bottom:80px;flex-direction:column;}
+    .hero-content{padding:0;max-width:none;}
+    .hero-h1{font-size:64px;}
+    .hero-sub{font-size:15px;max-width:none;}
+    .hero-logo-watermark,.hero-logo-glow{display:none;}
+    .hero-stats{position:static;margin-top:32px;justify-content:flex-start;}
+    .hero-scroll{display:none;}
+
+    .services-grid{grid-template-columns:1fr;}
+    .products-header{flex-direction:column;align-items:flex-start;gap:16px;}
+    .products-grid{grid-template-columns:1fr;}
+
+    .booking-inner{grid-template-columns:1fr;gap:40px;}
+    .form-row{grid-template-columns:1fr;}
+
+    .gallery-grid{grid-template-columns:1fr;}
+    .gallery-item{grid-column:span 1 !important;height:220px !important;}
+
+    footer{padding:60px 20px 30px;}
+    .footer-inner{grid-template-columns:1fr;gap:32px;}
+    .footer-bottom{flex-direction:column;align-items:flex-start;gap:12px;}
+    .footer-address{text-align:left;}
+
+    .cart-panel{width:100%;}
+
+    /* Restore normal pointer behaviour for tap targets */
+    button,.nav-cta,.nav-admin-btn,.product-add,.cart-checkout,.form-submit,
+    .admin-btn,.admin-btn-outline,.cart-close,.confirm-close,
+    .admin-nav-item,.cart-item-remove,.gallery-item,.product-card{cursor:pointer;}
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+
+<!-- SCROLL PROGRESS -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo-wrap">
+    <div class="loader-ring" id="loaderRing"></div>
+    <div class="loader-ring2" id="loaderRing2"></div>
+    <div class="loader-flash" id="loaderFlash"></div>
+    <img class="loader-img" id="loaderImg" src="data:image/jpeg;base64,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" alt="PowerRad Logo">
+  </div>
+  <div class="loader-bar-wrap"><div class="loader-bar" id="loaderBar"></div></div>
+  <div class="loader-sub" id="loaderSub" style="opacity:0;transition:opacity 0.5s 0.3s;">Mysore's Finest Automotive — Since 2018</div>
+</div>
+
+<!-- CART PANEL -->
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <div class="cart-title">Your Cart</div>
+    <button class="cart-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"><div class="cart-empty">Your cart is empty</div></div>
+  <div class="cart-footer" id="cartFooter" style="display:none;">
+    <div class="cart-total"><span class="cart-total-label">Total</span><span class="cart-total-amount" id="cartTotal">₹0</span></div>
+    <button class="cart-checkout" onclick="checkout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- BOOKING CONFIRM -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">✅</div>
+    <div class="confirm-title">BOOKING CONFIRMED!</div>
+    <div class="confirm-text">Your appointment has been scheduled. Our team will contact you within 24 hours to confirm the details. You'll receive an SMS on your registered number.</div>
+    <button class="confirm-close" onclick="document.getElementById('confirmOverlay').classList.remove('show')">Got It</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo"><img class="nav-logo-img" src="data:image/jpeg;base64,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" alt="PowerRad"></div>
+  <button class="nav-toggle" id="navToggle">Menu</button>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#tuning">Tuning</a></li>
+    <li><a href="#products">Products</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#booking">Book</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <button class="nav-cta" onclick="scrollToBooking()">Book Now</button>
+    <button class="nav-admin-btn" onclick="openAdmin()">Admin</button>
+    <div class="cart-bubble" onclick="toggleCart()">🛒<span class="cart-count" id="cartCount">0</span></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-logo-glow"><img src="data:image/jpeg;base64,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" alt=""></div>
+  <div class="hero-logo-watermark"><img src="data:image/jpeg;base64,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" alt=""></div>
+  <div class="hero-content">
+    <div class="hero-tag">Mysore, Karnataka — Est. 2018</div>
+    <h1 class="hero-h1">POWER<br><span class="red">RAD</span></h1>
+    <p class="hero-sub">Where raw performance meets precision craft. Mysore's premier destination for tuning, customization, and automotive excellence — powered by Pakelo Italy.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="scrollToBooking()">Book a Service</button>
+      <button class="btn-outline" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})">Explore Services</button>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item"><div class="stat-num">7+</div><div class="stat-label">Years</div></div>
+    <div class="stat-item"><div class="stat-num">2K+</div><div class="stat-label">Vehicles</div></div>
+    <div class="stat-item"><div class="stat-num">98%</div><div class="stat-label">Satisfaction</div></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner" id="tickerInner">
+    <span class="ticker-item">Premium Tuning <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Pakelo Italy Official Partner <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Vehicle Customization <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">General Maintenance <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Paint & Body Work <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Mysore's Best Automotive <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Cars & Motorcycles <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Premium Tuning <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Pakelo Italy Official Partner <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Vehicle Customization <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">General Maintenance <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Paint & Body Work <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Mysore's Best Automotive <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Cars & Motorcycles <span class="ticker-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="anim-up">
+    <div class="section-tag">Who We Are</div>
+    <h2 class="section-h2">BUILT FOR<br>PERFORMANCE</h2>
+    <p class="about-desc">PowerRad is Mysore's most trusted automotive workshop — serving car and motorcycle owners with unmatched expertise in performance tuning, vehicle customization, and professional maintenance. Based in the heart of Karnataka, we bring world-class automotive care to your doorstep.</p>
+    <div class="about-features">
+      <div class="feature-item"><div class="feature-dot"></div>Expert Tuning Specialists</div>
+      <div class="feature-item"><div class="feature-dot"></div>OEM & Custom Parts</div>
+      <div class="feature-item"><div class="feature-dot"></div>Cars & Motorcycles</div>
+      <div class="feature-item"><div class="feature-dot"></div>Certified Mechanics</div>
+    </div>
+  </div>
+  <div class="anim-up anim-delay-2">
+    <div class="about-big-text">PR</div>
+    <div class="about-card">
+      <div class="pakelo-logo-mark">
+        <img src="{{ url_for('static', filename='img/ODF.png') }}" alt="Pakelo logo">
+      </div>
+      <div class="pakelo-badge"> Official Pakelo Partner</div>
+      <h3 style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;">PAKELO LUBRICANTS</h3>
+      <p class="about-desc">We are proud authorized partners of Pakelo Lubricants from Italy — one of Europe's most prestigious lubricant manufacturers. Every oil change, every service, every performance build uses only the finest Pakelo formulations to protect and enhance your engine.</p>
+      <div class="red-line"><div class="red-line-bar"></div><span style="font-size:11px;letter-spacing:3px;color:var(--gray);text-transform:uppercase;white-space:nowrap;">Padova, Italy — Premium Grade</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="anim-up">
+    <div class="section-tag">What We Do</div>
+    <h2 class="section-h2">OUR <span class="red">SERVICES</span></h2>
+  </div>
+  <div class="services-grid anim-up anim-delay-1">
+    <div class="service-card">
+      <div class="service-num">01</div>
+      <div class="service-icon-wrap"><div class="service-icon">🔧</div></div>
+      <div class="service-title">General Maintenance</div>
+      <div class="service-desc">Complete preventive maintenance packages — oil changes with Pakelo lubricants, filter replacements, fluid top-ups, tyre rotation, and full diagnostic checks.</div>
+      <div class="service-tag">Cars & Bikes</div>
+    </div>
+    <div class="service-card featured">
+      <div class="service-num">02</div>
+      <div class="service-icon-wrap"><div class="service-icon">⚡</div></div>
+      <div class="service-title">Performance Tuning</div>
+      <div class="service-desc">Our flagship service. ECU remapping, dyno tuning, intake and exhaust optimization, suspension setup — we extract every last horsepower from your machine.</div>
+      <div class="service-tag">Signature Service</div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">03</div>
+      <div class="service-icon-wrap"><div class="service-icon">🎨</div></div>
+      <div class="service-title">Paint & Body</div>
+      <div class="service-desc">Custom paint jobs, wrap installations, dent repair, body kit fitting, and full respray services. Show-ready finish guaranteed every time.</div>
+      <div class="service-tag">Aesthetics</div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">04</div>
+      <div class="service-icon-wrap"><div class="service-icon">🛠️</div></div>
+      <div class="service-title">Customization</div>
+      <div class="service-desc">Transform your vehicle into something extraordinary. Interior upgrades, custom lighting, aero kits, wheel packages, and bespoke build projects.</div>
+      <div class="service-tag">Full Custom</div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">05</div>
+      <div class="service-icon-wrap"><div class="service-icon">🛢️</div></div>
+      <div class="service-title">Oil & Fluid Service</div>
+      <div class="service-desc">Complete lubricant services using authentic Pakelo oils from Italy. Engine oil, gearbox, brake fluid, coolant — only the best for your machine.</div>
+      <div class="service-tag">Pakelo Italy</div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">06</div>
+      <div class="service-icon-wrap"><div class="service-icon">🔍</div></div>
+      <div class="service-title">Diagnostics</div>
+      <div class="service-desc">Advanced OBD-II scanning, fault code analysis, pre-purchase inspection, and comprehensive vehicle health reports. Know your machine inside out.</div>
+      <div class="service-tag">All Vehicles</div>
+    </div>
+  </div>
+</section>
+
+<!-- TUNING SPOTLIGHT -->
+<section id="tuning" style="padding:0;">
+  <div class="tuning-inner">
+    <div class="tuning-left anim-up">
+      <div class="section-tag">Our Specialty</div>
+      <h2 class="section-h2" style="font-size:clamp(48px,6vw,80px);">TUNING IS<br>OUR <span class="red">ART</span></h2>
+      <p style="font-size:15px;line-height:1.8;color:var(--white2);margin-top:20px;max-width:440px;">Performance tuning isn't just a service at PowerRad — it's our obsession. From stage 1 ECU remaps to full track builds, our tuners have the skills and the dyno to make numbers that matter.</p>
+      <div class="tuning-list">
+        <div class="tuning-list-item">ECU Remapping & Stage Tunes</div>
+        <div class="tuning-list-item">Dyno Testing & Power Runs</div>
+        <div class="tuning-list-item">Turbo & Supercharger Installs</div>
+        <div class="tuning-list-item">Suspension & Alignment Setup</div>
+        <div class="tuning-list-item">Exhaust & Intake Optimization</div>
+        <div class="tuning-list-item">Motorcycle Performance Builds</div>
+      </div>
+      <div class="tuning-stats">
+        <div class="tuning-stat"><div class="tuning-stat-num">800+</div><div class="tuning-stat-label">Tunes Done</div></div>
+        <div class="tuning-stat"><div class="tuning-stat-num">+40%</div><div class="tuning-stat-label">Avg Power Gain</div></div>
+        <div class="tuning-stat"><div class="tuning-stat-num">100%</div><div class="tuning-stat-label">Dyno Verified</div></div>
+        <div class="tuning-stat"><div class="tuning-stat-num">5★</div><div class="tuning-stat-label">Customer Rating</div></div>
+      </div>
+    </div>
+    <div class="tuning-right">
+      <div class="tuning-bg-text">TUNE</div>
+      <div style="text-align:center;z-index:2;position:relative;padding:40px;">
+        <div style="font-size:120px;margin-bottom:20px;">🏎️</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:4px;color:var(--red);">FROM STOCK TO BEAST</div>
+        <div style="font-size:13px;color:var(--gray);letter-spacing:2px;margin-top:8px;">MYSORE'S #1 TUNING WORKSHOP</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="products-header anim-up">
+    <div>
+      <div class="section-tag">Shop Online</div>
+      <h2 class="section-h2">OUR <span class="red">PRODUCTS</span></h2>
+    </div>
+    <div style="text-align:right;">
+      <p style="font-size:13px;color:var(--gray);max-width:280px;">Order Pakelo lubricants and performance parts online. Free delivery in Mysore city limits.</p>
+    </div>
+  </div>
+  <div class="products-grid" id="productsGrid">
+    <!-- Rendered by JS -->
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="anim-up">
+    <div class="section-tag">Our Work</div>
+    <h2 class="section-h2">THE <span class="red">BUILDS</span></h2>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-item"><div class="gallery-inner g1" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><span class="gallery-emoji">🏎️</span></div><div class="gallery-label">Stage 3 Civic Build</div></div>
+    <div class="gallery-item"><div class="gallery-inner g2" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><span class="gallery-emoji">🔴</span></div><div class="gallery-label">Custom Red Pearl</div></div>
+    <div class="gallery-item"><div class="gallery-inner g3" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><span class="gallery-emoji">🏍️</span></div><div class="gallery-label">R15 Race Build</div></div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="anim-up">
+    <div class="section-tag">Customer Stories</div>
+    <h2 class="section-h2">WHAT THEY <span class="red">SAY</span></h2>
+  </div>
+  <div class="testimonials-track">
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">PowerRad tuned my Swift Sport and the difference is night and day. The guys really know what they're doing — best tuning shop in all of Karnataka.</p>
+      <div class="testimonial-author"><div class="testimonial-avatar">AK</div><div><div class="testimonial-name">Arjun Krishnamurthy</div><div class="testimonial-vehicle">Maruti Swift Sport</div></div></div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">Got my Bullet completely customized here. From the exhaust to the paint to the seat — every detail was perfect. Only place I trust in Mysore.</p>
+      <div class="testimonial-author"><div class="testimonial-avatar">SR</div><div><div class="testimonial-name">Sowmya Rao</div><div class="testimonial-vehicle">Royal Enfield Bullet 350</div></div></div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">They use only Pakelo oil — I can feel the difference in my engine. Service is professional, pricing is transparent. Won't go anywhere else.</p>
+      <div class="testimonial-author"><div class="testimonial-avatar">MN</div><div><div class="testimonial-name">Mahesh Nanjundaiah</div><div class="testimonial-vehicle">Honda City ZX</div></div></div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">Brought my XUV700 for a full stage 1 tune. Pickup improved massively. The team is passionate, skilled, and genuinely love cars. Highly recommended!</p>
+      <div class="testimonial-author"><div class="testimonial-avatar">PV</div><div><div class="testimonial-name">Priya Venkatesh</div><div class="testimonial-vehicle">Mahindra XUV700</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section id="booking">
+  <div class="anim-up">
+    <div class="section-tag">Get Started</div>
+    <h2 class="section-h2">BOOK AN <span class="red">APPOINTMENT</span></h2>
+  </div>
+  <div class="booking-inner">
+    <div class="booking-info anim-up">
+      <div class="booking-info-item">
+        <div class="booking-icon">📍</div>
+        <div><div class="booking-info-title">Location</div><div class="booking-info-text">PowerRad Automotive<br>Hebbal Industrial Area<br>Mysore – 570016, Karnataka</div></div>
+      </div>
+      <div class="booking-info-item">
+        <div class="booking-icon">🕐</div>
+        <div><div class="booking-info-title">Working Hours</div><div class="booking-info-text">Monday – Saturday: 9AM – 7PM<br>Sunday: 10AM – 4PM (By Appointment)</div></div>
+      </div>
+      <div class="booking-info-item">
+        <div class="booking-icon">📞</div>
+        <div><div class="booking-info-title">Call Us</div><div class="booking-info-text">+91 98450 00000<br>+91 82170 00000</div></div>
+      </div>
+      <div class="booking-info-item">
+        <div class="booking-icon">✉️</div>
+        <div><div class="booking-info-title">Email</div><div class="booking-info-text"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="6d05080101022d1d021a081f1f0c09430403">[email&#160;protected]</a><br><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="8dfee8fffbe4eee8cdfde2fae8ffffece9a3e4e3">[email&#160;protected]</a></div></div>
+      </div>
+    </div>
+    <div class="booking-form anim-up anim-delay-2">
+      <div style="margin-bottom:28px;"><div style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;">SCHEDULE YOUR VISIT</div><div style="font-size:13px;color:var(--gray);margin-top:4px;">We'll confirm within 2 hours via SMS</div></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Your Name</label><input class="form-input" id="bName" placeholder="Arjun Kumar" type="text"></div>
+        <div class="form-group"><label class="form-label">Phone Number</label><input class="form-input" id="bPhone" placeholder="+91 98xxx xxxxx" type="tel"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Vehicle</label><input class="form-input" id="bVehicle" placeholder="e.g. Honda City 2022" type="text"></div>
+        <div class="form-group"><label class="form-label">Service Type</label>
+          <select class="form-select" id="bService">
+            <option value="">Select Service</option>
+            <option>Performance Tuning</option>
+            <option>General Maintenance</option>
+            <option>Customization</option>
+            <option>Paint & Body Work</option>
+            <option>Oil Change (Pakelo)</option>
+            <option>Diagnostics</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Preferred Date</label><input class="form-input" id="bDate" type="date"></div>
+        <div class="form-group"><label class="form-label">Preferred Time</label>
+          <select class="form-select" id="bTime">
+            <option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option>
+            <option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Additional Notes</label><textarea class="form-textarea" id="bNotes" placeholder="Any specific issues, modifications, or requests..."></textarea></div>
+      <button class="form-submit" onclick="submitBooking()">CONFIRM APPOINTMENT →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <img class="footer-logo-img" src="data:image/jpeg;base64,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" alt="PowerRad">
+      <p class="footer-desc">Mysore's premier automotive workshop. Performance tuning, customization, and expert maintenance — powered by Pakelo Italy.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Services</div>
+      <ul class="footer-links">
+        <li><a href="#">Performance Tuning</a></li>
+        <li><a href="#">General Maintenance</a></li>
+        <li><a href="#">Customization</a></li>
+        <li><a href="#">Paint & Body</a></li>
+        <li><a href="#">Oil Service</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Products</div>
+      <ul class="footer-links">
+        <li><a href="#">Pakelo Engine Oils</a></li>
+        <li><a href="#">Performance Parts</a></li>
+        <li><a href="#">Accessories</a></li>
+        <li><a href="#">Gift Cards</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Company</div>
+      <ul class="footer-links">
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Gallery</a></li>
+        <li><a href="#">Testimonials</a></li>
+        <li><a href="#booking">Contact</a></li>
+        <li><a href="#" onclick="openAdmin();return false;">Admin Login</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 PowerRad Automotive, Mysore. All Rights Reserved.</div>
+    <div class="footer-address">Hebbal Industrial Area, Mysore – 570016<br>+91 98450 00000 · <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="8fe7eae3e3e0cfffe0f8eafdfdeeeba1e6e1">[email&#160;protected]</a></div>
+  </div>
+</footer>
+
+<!-- ==================== ADMIN PANEL ==================== -->
+<div id="admin-panel">
+  <div class="admin-sidebar">
+    <div class="admin-logo">POWER<span>RAD</span><span class="admin-badge">Admin Console</span></div>
+    <div class="admin-nav-item active" onclick="switchAdminPage('dashboard',this)"><span class="nav-icon">📊</span>Dashboard</div>
+    <div class="admin-nav-item" onclick="switchAdminPage('orders',this)"><span class="nav-icon">📦</span>Orders</div>
+    <div class="admin-nav-item" onclick="switchAdminPage('appointments',this)"><span class="nav-icon">📅</span>Appointments</div>
+    <div class="admin-nav-item" onclick="switchAdminPage('products',this)"><span class="nav-icon">🛢️</span>Products</div>
+    <div class="admin-nav-item" onclick="switchAdminPage('messages',this)"><span class="nav-icon">💬</span>Messages</div>
+    <div class="admin-nav-item" onclick="switchAdminPage('billing',this)"><span class="nav-icon">💳</span>Billing</div>
+    <div style="margin-top:auto;padding:20px 28px;border-top:1px solid var(--border);">
+      <div style="font-size:12px;color:var(--gray);margin-bottom:8px;letter-spacing:1px;">Logged in as</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;">POWERRAD OWNER</div>
+    </div>
+  </div>
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div class="admin-page-title" id="adminPageTitle">Dashboard</div>
+      <div class="admin-topbar-actions">
+        <div style="font-size:12px;color:var(--gray);" id="adminDate"></div>
+        <button class="admin-exit" onclick="closeAdmin()">← Exit Admin</button>
+      </div>
+    </div>
+    <div class="admin-content">
+
+      <!-- DASHBOARD -->
+      <div class="admin-page active" id="page-dashboard">
+        <div class="admin-kpi-grid">
+          <div class="admin-kpi"><div class="admin-kpi-label">Total Revenue (Month)</div><div class="admin-kpi-value">₹3.2L</div><div class="admin-kpi-change">↑ 18% vs last month</div></div>
+          <div class="admin-kpi"><div class="admin-kpi-label">Active Orders</div><div class="admin-kpi-value">24</div><div class="admin-kpi-change">↑ 6 new today</div></div>
+          <div class="admin-kpi"><div class="admin-kpi-label">Appointments Today</div><div class="admin-kpi-value">8</div><div class="admin-kpi-change">↑ 2 confirmed</div></div>
+          <div class="admin-kpi"><div class="admin-kpi-label">Unread Messages</div><div class="admin-kpi-value">5</div><div class="admin-kpi-change">Action required</div></div>
+        </div>
+        <div class="admin-grid2">
+          <div class="admin-card">
+            <div class="admin-card-title">Recent Orders</div>
+            <table class="admin-table">
+              <thead><tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>#PR1042</td><td>Arjun K.</td><td>Pakelo 10W-40 (4L)</td><td><span class="status-badge status-shipped">Shipped</span></td></tr>
+                <tr><td>#PR1041</td><td>Meera S.</td><td>Air Filter Kit</td><td><span class="status-badge status-process">Processing</span></td></tr>
+                <tr><td>#PR1040</td><td>Ravi B.</td><td>Pakelo 5W-30 (5L)</td><td><span class="status-badge status-done">Delivered</span></td></tr>
+                <tr><td>#PR1039</td><td>Kiran M.</td><td>Performance Exhaust</td><td><span class="status-badge status-pending">Pending</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="admin-card">
+            <div class="admin-card-title">Today's Appointments</div>
+            <table class="admin-table">
+              <thead><tr><th>Time</th><th>Customer</th><th>Service</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>9:00 AM</td><td>Suresh P.</td><td>ECU Remap</td><td><span class="status-badge status-done">Done</span></td></tr>
+                <tr><td>11:00 AM</td><td>Lakshmi R.</td><td>Oil Change</td><td><span class="status-badge status-process">In Bay</span></td></tr>
+                <tr><td>2:00 PM</td><td>Rahul V.</td><td>Body Paint</td><td><span class="status-badge status-pending">Pending</span></td></tr>
+                <tr><td>4:00 PM</td><td>Deepa N.</td><td>Custom Build</td><td><span class="status-badge status-pending">Pending</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="admin-card">
+          <div class="admin-card-title">Revenue Overview (Weekly)</div>
+          <div style="display:flex;gap:8px;align-items:flex-end;height:120px;margin-top:8px;">
+            <div style="flex:1;background:var(--red);opacity:0.6;border-radius:2px 2px 0 0;" title="Mon" data-h="60"></div>
+            <div style="flex:1;background:var(--red);opacity:0.8;border-radius:2px 2px 0 0;" title="Tue" data-h="80"></div>
+            <div style="flex:1;background:var(--red);border-radius:2px 2px 0 0;" title="Wed" data-h="100"></div>
+            <div style="flex:1;background:var(--red);opacity:0.7;border-radius:2px 2px 0 0;" title="Thu" data-h="70"></div>
+            <div style="flex:1;background:var(--red);opacity:0.9;border-radius:2px 2px 0 0;" title="Fri" data-h="90"></div>
+            <div style="flex:1;background:var(--red);opacity:0.5;border-radius:2px 2px 0 0;" title="Sat" data-h="50"></div>
+            <div style="flex:1;background:rgba(255,255,255,0.1);border-radius:2px 2px 0 0;" title="Sun" data-h="20"></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <div style="flex:1;text-align:center;font-size:10px;color:var(--gray);">Mon</div>
+            <div style="flex:1;text-align:center;font-size:10px;color:var(--gray);">Tue</div>
+            <div style="flex:1;text-align:center;font-size:10px;color:var(--gray);">Wed</div>
+            <div style="flex:1;text-align:center;font-size:10px;color:var(--gray);">Thu</div>
+            <div style="flex:1;text-align:center;font-size:10px;color:var(--gray);">Fri</div>
+            <div style="flex:1;text-align:center;font-size:10px;color:var(--gray);">Sat</div>
+            <div style="flex:1;text-align:center;font-size:10px;color:var(--gray);">Sun</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDERS -->
+      <div class="admin-page" id="page-orders">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;">
+          <div style="font-size:14px;color:var(--gray);">24 total orders · 6 pending action</div>
+          <div style="display:flex;gap:12px;">
+            <select class="admin-form-select" style="padding:8px 14px;font-size:12px;background:var(--black3);border:1px solid rgba(255,255,255,0.1);color:var(--white);cursor:none;outline:none;">
+              <option>All Orders</option><option>Pending</option><option>Processing</option><option>Shipped</option><option>Delivered</option>
+            </select>
+          </div>
+        </div>
+        <div class="admin-card">
+          <table class="admin-table">
+            <thead><tr><th>Order ID</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="adminOrdersTable">
+              <tr><td>#PR1042</td><td>Apr 9, 2025</td><td>Arjun Kumar</td><td>Pakelo 10W-40 × 2</td><td>₹2,400</td><td><span class="status-badge status-shipped">Shipped</span></td><td><button class="admin-btn-outline" style="font-size:10px;padding:4px 10px;">View</button></td></tr>
+              <tr><td>#PR1041</td><td>Apr 9, 2025</td><td>Meera Sharma</td><td>Air Filter Kit × 1</td><td>₹1,800</td><td><span class="status-badge status-process">Processing</span></td><td><button class="admin-btn" style="font-size:10px;padding:4px 10px;">Ship</button></td></tr>
+              <tr><td>#PR1040</td><td>Apr 8, 2025</td><td>Ravi Bhat</td><td>Pakelo 5W-30 × 3</td><td>₹3,600</td><td><span class="status-badge status-done">Delivered</span></td><td><button class="admin-btn-outline" style="font-size:10px;padding:4px 10px;">Invoice</button></td></tr>
+              <tr><td>#PR1039</td><td>Apr 7, 2025</td><td>Kiran Murthy</td><td>Performance Exhaust × 1</td><td>₹12,500</td><td><span class="status-badge status-pending">Pending</span></td><td><button class="admin-btn" style="font-size:10px;padding:4px 10px;">Confirm</button></td></tr>
+              <tr><td>#PR1038</td><td>Apr 6, 2025</td><td>Divya Rao</td><td>Spark Plug Set × 1</td><td>₹850</td><td><span class="status-badge status-done">Delivered</span></td><td><button class="admin-btn-outline" style="font-size:10px;padding:4px 10px;">Invoice</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- APPOINTMENTS -->
+      <div class="admin-page" id="page-appointments">
+        <div class="admin-card" style="margin-bottom:24px;">
+          <div class="admin-card-title">All Appointments</div>
+          <table class="admin-table">
+            <thead><tr><th>Booking ID</th><th>Date & Time</th><th>Customer</th><th>Vehicle</th><th>Service</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="adminApptTable">
+              <tr><td>#APT208</td><td>Apr 9 · 9:00 AM</td><td>Suresh Patil</td><td>Honda Civic</td><td>ECU Remap</td><td><span class="status-badge status-done">Completed</span></td><td><button class="admin-btn-outline" style="font-size:10px;padding:4px 10px;">Invoice</button></td></tr>
+              <tr><td>#APT209</td><td>Apr 9 · 11:00 AM</td><td>Lakshmi Rao</td><td>Maruti Baleno</td><td>Oil Change</td><td><span class="status-badge status-process">In Progress</span></td><td><button class="admin-btn" style="font-size:10px;padding:4px 10px;">Complete</button></td></tr>
+              <tr><td>#APT210</td><td>Apr 9 · 2:00 PM</td><td>Rahul Venkat</td><td>Hyundai i20</td><td>Custom Paint</td><td><span class="status-badge status-pending">Pending</span></td><td><button class="admin-btn" style="font-size:10px;padding:4px 10px;">Start</button></td></tr>
+              <tr><td>#APT211</td><td>Apr 10 · 10:00 AM</td><td>Priya Nair</td><td>Toyota Fortuner</td><td>Dyno Run</td><td><span class="status-badge status-pending">Confirmed</span></td><td><button class="admin-btn-outline" style="font-size:10px;padding:4px 10px;">Reschedule</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PRODUCTS ADMIN -->
+      <div class="admin-page" id="page-products">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;">
+          <div style="font-size:14px;color:var(--gray);">Manage your product catalog</div>
+          <button class="admin-btn" onclick="document.getElementById('addProductForm').scrollIntoView({behavior:'smooth'})">+ Add New Product</button>
+        </div>
+        <div class="admin-card" style="margin-bottom:28px;">
+          <div class="admin-card-title">Current Products</div>
+          <table class="admin-table" id="adminProductsTable">
+            <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="adminProdTbody"></tbody>
+          </table>
+        </div>
+        <div class="add-product-form" id="addProductForm">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;margin-bottom:28px;">ADD NEW PRODUCT</div>
+          <div class="admin-form-row">
+            <div class="admin-form-group"><label class="admin-form-label">Product Name</label><input class="admin-form-input" id="apName" placeholder="e.g. Pakelo Kronos 5W-40 1L"></div>
+            <div class="admin-form-group"><label class="admin-form-label">Category</label>
+              <select class="admin-form-select" id="apCategory">
+                <option>Engine Oil</option><option>Gear Oil</option><option>Air Filter</option><option>Exhaust</option><option>Accessories</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="admin-form-row">
+            <div class="admin-form-group"><label class="admin-form-label">Price (₹)</label><input class="admin-form-input" id="apPrice" type="number" placeholder="1200"></div>
+            <div class="admin-form-group"><label class="admin-form-label">Stock Quantity</label><input class="admin-form-input" id="apStock" type="number" placeholder="50"></div>
+          </div>
+          <div class="admin-form-group"><label class="admin-form-label">Description</label><textarea class="admin-form-textarea" id="apDesc" placeholder="Product description..."></textarea></div>
+          <div class="admin-form-row">
+            <div class="admin-form-group"><label class="admin-form-label">Brand</label><input class="admin-form-input" id="apBrand" placeholder="Pakelo / PowerRad / Other"></div>
+            <div class="admin-form-group"><label class="admin-form-label">Emoji Icon</label><input class="admin-form-input" id="apEmoji" placeholder="🛢️"></div>
+          </div>
+          <button class="admin-btn" style="padding:12px 40px;font-size:13px;letter-spacing:3px;" onclick="addProduct()">ADD PRODUCT →</button>
+        </div>
+      </div>
+
+      <!-- MESSAGES -->
+      <div class="admin-page" id="page-messages">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;">
+          <div style="font-size:14px;color:var(--gray);">5 unread messages from customers</div>
+        </div>
+        <div class="messages-list">
+          <div class="message-item unread">
+            <div class="message-avatar">AK</div>
+            <div><div class="message-sender">Arjun Kumar</div><div class="message-preview">Hi, I wanted to ask about the Stage 2 tune for my Swift Sport. Do you support e-tuning as well?</div></div>
+            <div class="message-meta"><div class="message-time">10:32 AM</div><div class="message-unread-dot"></div></div>
+          </div>
+          <div class="message-item unread">
+            <div class="message-avatar">MS</div>
+            <div><div class="message-sender">Meera Sharma</div><div class="message-preview">My order #PR1041 hasn't shipped yet. Can you check the status please?</div></div>
+            <div class="message-meta"><div class="message-time">9:18 AM</div><div class="message-unread-dot"></div></div>
+          </div>
+          <div class="message-item">
+            <div class="message-avatar">RB</div>
+            <div><div class="message-sender">Ravi Bhat</div><div class="message-preview">Received the Pakelo oil, excellent quality! Will be booking a full service next week.</div></div>
+            <div class="message-meta"><div class="message-time">Yesterday</div></div>
+          </div>
+          <div class="message-item unread">
+            <div class="message-avatar">KM</div>
+            <div><div class="message-sender">Kiran Murthy</div><div class="message-preview">What's the current ETA for the performance exhaust I ordered? #PR1039</div></div>
+            <div class="message-meta"><div class="message-time">Yesterday</div><div class="message-unread-dot"></div></div>
+          </div>
+          <div class="message-item unread">
+            <div class="message-avatar">DR</div>
+            <div><div class="message-sender">Divya Rao</div><div class="message-preview">Can you do a full custom interior for my XUV700? Budget is around 80k.</div></div>
+            <div class="message-meta"><div class="message-time">Apr 8</div><div class="message-unread-dot"></div></div>
+          </div>
+        </div>
+        <div class="admin-card" style="margin-top:28px;">
+          <div class="admin-card-title">Reply to Customer</div>
+          <div class="admin-form-group"><label class="admin-form-label">Select Customer</label>
+            <select class="admin-form-select" style="width:100%;max-width:300px;">
+              <option>Arjun Kumar</option><option>Meera Sharma</option><option>Kiran Murthy</option><option>Divya Rao</option>
+            </select>
+          </div>
+          <div class="admin-form-group"><label class="admin-form-label">Message</label><textarea class="admin-form-textarea" placeholder="Type your reply..." style="height:100px;width:100%;background:var(--black);border:1px solid rgba(255,255,255,0.1);color:var(--white);padding:12px;font-family:'Barlow',sans-serif;font-size:14px;outline:none;resize:none;"></textarea></div>
+          <button class="admin-btn" onclick="showToast('Message sent successfully!')">Send Reply →</button>
+        </div>
+      </div>
+
+      <!-- BILLING -->
+      <div class="admin-page" id="page-billing">
+        <div class="billing-summary">
+          <div class="admin-kpi"><div class="admin-kpi-label">Total Revenue (This Month)</div><div class="admin-kpi-value">₹3.2L</div></div>
+          <div class="admin-kpi"><div class="admin-kpi-label">Service Revenue</div><div class="admin-kpi-value">₹2.1L</div></div>
+          <div class="admin-kpi"><div class="admin-kpi-label">Product Sales</div><div class="admin-kpi-value">₹1.1L</div></div>
+        </div>
+        <div class="admin-grid2">
+          <div class="admin-card">
+            <div class="admin-card-title">Generate Invoice</div>
+            <div class="admin-form-group"><label class="admin-form-label">Customer Name</label><input class="admin-form-input" placeholder="Customer name"></div>
+            <div class="admin-form-group"><label class="admin-form-label">Service / Product</label><input class="admin-form-input" placeholder="Service description"></div>
+            <div class="admin-form-row">
+              <div class="admin-form-group"><label class="admin-form-label">Amount (₹)</label><input class="admin-form-input" type="number" placeholder="0"></div>
+              <div class="admin-form-group"><label class="admin-form-label">GST %</label><input class="admin-form-input" type="number" value="18" placeholder="18"></div>
+            </div>
+            <button class="admin-btn" onclick="showToast('Invoice generated & sent via SMS!')">Generate Invoice →</button>
+          </div>
+          <div class="admin-card">
+            <div class="admin-card-title">Recent Invoices</div>
+            <table class="admin-table">
+              <thead><tr><th>Invoice</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>INV-1042</td><td>Arjun K.</td><td>₹2,832</td><td><span class="status-badge status-done">Paid</span></td></tr>
+                <tr><td>INV-1041</td><td>Meera S.</td><td>₹2,124</td><td><span class="status-badge status-pending">Pending</span></td></tr>
+                <tr><td>INV-1040</td><td>Ravi B.</td><td>₹4,248</td><td><span class="status-badge status-done">Paid</span></td></tr>
+                <tr><td>INV-1039</td><td>Kiran M.</td><td>₹14,750</td><td><span class="status-badge status-pending">Pending</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+<script type="text/javascript">
+// ---- CURSOR ----
+const cursor = document.getElementById('cursor');
+const trail = document.getElementById('cursorTrail');
+let mx=0,my=0,tx=0,ty=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+function animTrail(){tx+=(mx-tx)*0.12;ty+=(my-ty)*0.12;trail.style.left=tx+'px';trail.style.top=ty+'px';requestAnimationFrame(animTrail);}
+animTrail();
+
+// ---- LOADER ----
+document.addEventListener('DOMContentLoaded',()=>{
+  const img=document.getElementById('loaderImg');
+  const ring=document.getElementById('loaderRing');
+  const ring2=document.getElementById('loaderRing2');
+  const flash=document.getElementById('loaderFlash');
+  const bar=document.getElementById('loaderBar');
+  const sub=document.getElementById('loaderSub');
+  // Step 1: rings spin in
+  setTimeout(()=>{ring.classList.add('show');ring2.classList.add('show');},80);
+  // Step 2: logo pops in
+  setTimeout(()=>{img.classList.add('show');},300);
+  // Step 3: flash + glitch at peak
+  setTimeout(()=>{flash.classList.add('pop');img.classList.add('glitch');},900);
+  setTimeout(()=>{img.classList.remove('glitch');},1280);
+  // Step 4: bar fills + sub appears
+  setTimeout(()=>{bar.style.width='100%';sub.style.opacity='1';},700);
+  // Step 5: second glitch right before exit
+  setTimeout(()=>{img.classList.add('glitch');},1700);
+  setTimeout(()=>{img.classList.remove('glitch');},2060);
+  // Step 6: fade out
+  setTimeout(()=>{document.getElementById('loader').classList.add('gone');},2300);
+  // Safety fallback
+  setTimeout(()=>{const l=document.getElementById('loader');if(l)l.classList.add('gone');},4000);
+});
+
+// ---- NAV ----
+const navbar=document.getElementById('navbar');
+const navToggle=document.getElementById('navToggle');
+window.addEventListener('scroll',()=>{
+  navbar.classList.toggle('scrolled',window.scrollY>50);
+  const prog=document.getElementById('scrollProgress');
+  const pct=window.scrollY/(document.body.scrollHeight-window.innerHeight)*100;
+  prog.style.width=pct+'%';
+});
+
+// Mobile nav toggle
+if(navToggle){navToggle.addEventListener('click',()=>{navbar.classList.toggle('open');});}
+
+// ---- SCROLL ANIMATIONS ----
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:0.15});
+document.querySelectorAll('.anim-up').forEach(el=>obs.observe(el));
+
+// ---- PRODUCTS DATA ----
+let products=[
+  {id:1,name:'Pakelo Kronos 5W-30',brand:'Pakelo Italy',price:1200,unit:'4L',emoji:'🛢️',stock:45,badge:'Best Seller'},
+  {id:2,name:'Pakelo Helios 10W-40',brand:'Pakelo Italy',price:1100,unit:'4L',emoji:'🛢️',stock:32,badge:''},
+  {id:3,name:'PowerRad Air Filter Kit',brand:'PowerRad',price:1850,unit:'Set',emoji:'🔧',stock:18,badge:'New'},
+  {id:4,name:'Performance Spark Plugs',brand:'NGK',price:850,unit:'Set of 4',emoji:'⚡',stock:60,badge:''},
+];
+
+let cart=[];
+
+function renderProducts(){
+  const grid=document.getElementById('productsGrid');
+  grid.innerHTML=products.map(p=>`
+    <div class="product-card anim-up">
+      <div class="product-img">${p.badge?`<div class="product-badge">${p.badge}</div>`:''}${p.emoji}</div>
+      <div class="product-info">
+        <div class="product-brand">${p.brand}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-price">₹${p.price.toLocaleString()} <span>/ ${p.unit}</span></div>
+        <div class="product-footer">
+          <div class="product-stock">${p.stock} in stock</div>
+          <button class="product-add" onclick="addToCart(${p.id})">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  document.querySelectorAll('.product-card.anim-up').forEach(el=>obs.observe(el));
+}
+
+function addToCart(id){
+  const p=products.find(x=>x.id===id);
+  const existing=cart.find(x=>x.id===id);
+  if(existing)existing.qty++;
+  else cart.push({...p,qty:1});
+  updateCartUI();
+  showToast(`${p.name} added to cart!`);
+}
+
+function updateCartUI(){
+  const count=cart.reduce((a,b)=>a+b.qty,0);
+  document.getElementById('cartCount').textContent=count;
+  const items=document.getElementById('cartItems');
+  const footer=document.getElementById('cartFooter');
+  if(cart.length===0){
+    items.innerHTML='<div class="cart-empty">Your cart is empty</div>';
+    footer.style.display='none';
+    return;
+  }
+  footer.style.display='block';
+  items.innerHTML=cart.map(item=>`
+    <div class="cart-item">
+      <div class="cart-item-img">${item.emoji}</div>
+      <div>
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">₹${(item.price*item.qty).toLocaleString()}</div>
+        <div style="font-size:11px;color:#888888;margin-top:2px;">Qty: ${item.qty}</div>
+      </div>
+      <button class="cart-item-remove" onclick="removeFromCart(${item.id})">×</button>
+    </div>
+  `).join('');
+  const total=cart.reduce((a,b)=>a+b.price*b.qty,0);
+  document.getElementById('cartTotal').textContent='₹'+total.toLocaleString();
+}
+
+function removeFromCart(id){
+  cart=cart.filter(x=>x.id!==id);
+  updateCartUI();
+}
+
+function toggleCart(){
+  document.getElementById('cartPanel').classList.toggle('open');
+}
+
+function checkout(){
+  cart=[];
+  updateCartUI();
+  document.getElementById('cartPanel').classList.remove('open');
+  showToast('Order placed! We\'ll confirm via SMS soon.');
+}
+
+// ---- BOOKING ----
+function scrollToBooking(){document.getElementById('booking').scrollIntoView({behavior:'smooth'});}
+function submitBooking(){
+  const name=document.getElementById('bName').value;
+  const phone=document.getElementById('bPhone').value;
+  if(!name||!phone){showToast('Please fill in your name and phone!');return;}
+  document.getElementById('confirmOverlay').classList.add('show');
+  // Add to admin appointments table
+  const tbody=document.getElementById('adminApptTable');
+  const row=document.createElement('tr');
+  const svc=document.getElementById('bService').value||'General Service';
+  const date=document.getElementById('bDate').value||'Upcoming';
+  const time=document.getElementById('bTime').value||'TBD';
+  const veh=document.getElementById('bVehicle').value||'Not specified';
+  row.innerHTML=`<td>#APT${212+Math.floor(Math.random()*10)}</td><td>${date} · ${time}</td><td>${name}</td><td>${veh}</td><td>${svc}</td><td><span class="status-badge status-pending">New</span></td><td><button class="admin-btn" style="font-size:10px;padding:4px 10px;">Confirm</button></td>`;
+  tbody.prepend(row);
+}
+
+// ---- TOAST ----
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ---- ADMIN ----
+function openAdmin(){
+  document.getElementById('admin-panel').classList.add('open');
+  document.getElementById('adminDate').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  renderAdminProducts();
+  document.body.style.overflow='hidden';
+}
+function closeAdmin(){
+  document.getElementById('admin-panel').classList.remove('open');
+  document.body.style.overflow='';
+}
+function switchAdminPage(page, el){
+  document.querySelectorAll('.admin-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.admin-nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('adminPageTitle').textContent=el.textContent.trim();
+}
+function addProduct(){
+  const name=document.getElementById('apName').value;
+  const price=parseInt(document.getElementById('apPrice').value)||0;
+  const stock=parseInt(document.getElementById('apStock').value)||0;
+  const brand=document.getElementById('apBrand').value||'PowerRad';
+  const emoji=document.getElementById('apEmoji').value||'🔧';
+  const cat=document.getElementById('apCategory').value;
+  if(!name||!price){showToast('Please fill in product name and price!');return;}
+  const newProd={id:products.length+1,name,brand,price,unit:'Unit',emoji,stock,badge:'New'};
+  products.push(newProd);
+  renderProducts();
+  renderAdminProducts();
+  showToast(`"${name}" added successfully!`);
+  ['apName','apPrice','apStock','apBrand','apEmoji','apDesc'].forEach(id=>document.getElementById(id).value='');
+}
+function renderAdminProducts(){
+  const tbody=document.getElementById('adminProdTbody');
+  tbody.innerHTML=products.map(p=>`
+    <tr>
+      <td>${p.emoji} ${p.name}</td>
+      <td style="color:#888888;">${p.brand}</td>
+      <td>₹${p.price.toLocaleString()}</td>
+      <td>${p.stock}</td>
+      <td><span class="status-badge ${p.stock>0?'status-done':'status-pending'}">${p.stock>0?'In Stock':'Out of Stock'}</span></td>
+      <td style="display:flex;gap:6px;"><button class="admin-btn-outline" style="font-size:10px;padding:4px 10px;">Edit</button><button class="admin-btn" style="font-size:10px;padding:4px 10px;" onclick="deleteProduct(${p.id})">Delete</button></td>
+    </tr>
+  `).join('');
+}
+function deleteProduct(id){
+  products=products.filter(p=>p.id!==id);
+  renderProducts();
+  renderAdminProducts();
+  showToast('Product removed.');
+}
+
+// ---- CHART BAR HEIGHTS ----
+document.querySelectorAll('[data-h]').forEach(el=>{el.style.height=el.dataset.h+'px';});
+
+// ---- INIT ----
+renderProducts();
+
+// Close cart on outside click
+document.addEventListener('click',e=>{
+  const panel=document.getElementById('cartPanel');
+  const bubble=document.querySelector('.cart-bubble');
+  if(panel.classList.contains('open')&&!panel.contains(e.target)&&!bubble.contains(e.target)){panel.classList.remove('open');}
+});
+</script>
+</body>
+</html>
